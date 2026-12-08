@@ -695,7 +695,7 @@ Vídeo animado con datos reales y demo real grabada con dos casos de uso (nueva 
 | 12.2 | Parche de seguridad antes de la demo: CVE en opentelemetry-api bloqueaba todos los PRs | Usuario 👤 | ✅ | [app#51](https://github.com/acbacb77/poc-almagentic-app/pull/51) · [gitops#32](https://github.com/acbacb77/poc-almagentic-gitops/pull/32) |
 | 12.3 | Demo real: petición #54 de la issue a staging en unos 18 minutos | Usuario 👤 | ✅ | [app#55](https://github.com/acbacb77/poc-almagentic-app/pull/55) · [app#56](https://github.com/acbacb77/poc-almagentic-app/pull/56) · [gitops#34](https://github.com/acbacb77/poc-almagentic-gitops/pull/34) |
 | 12.4 | Montaje con Remotion: voz Piper, música propia, versiones con voz y sin voz (2:33) | Claude 🤖 | ⬜ |  |
-| 12.5 | Memoria cerrada: tarea 12, fase 21, figura 15, métricas, conclusiones y trabajo futuro | Claude 🤖 | ✅ | [core#51](https://github.com/acbacb77/poc-almagentic-core/pull/51) |
+| 12.5 | Memoria cerrada: tarea 12 y figura 15; registro de iteraciones depurado; conclusiones sobre la IA como copiloto | Claude 🤖 | ✅ | [core#51](https://github.com/acbacb77/poc-almagentic-core/pull/51) |
 | 12.6 | Datos de portada y revisión final | Usuario 👤 | ⬜ |  |
 
 ### Detalle
