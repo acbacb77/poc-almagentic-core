@@ -1,0 +1,312 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "La demo: dos casos de uso",
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "external": {
+          "label": "Persona o entrada"
+        },
+        "backend": {
+          "label": "Agente o proceso"
+        },
+        "security": {
+          "label": "Control o aprobación"
+        },
+        "frontend": {
+          "label": "Artefacto en GitHub"
+        },
+        "messagebus": {
+          "label": "Promoción en gitops"
+        },
+        "cloud": {
+          "label": "Clúster"
+        }
+      }
+    }
+  },
+  "components": [
+    {
+      "id": "persona",
+      "type": "external",
+      "label": "Persona",
+      "sublabel": "abre la issue #54",
+      "pos": [
+        40,
+        50
+      ],
+      "size": [
+        150,
+        56
+      ]
+    },
+    {
+      "id": "triage",
+      "type": "backend",
+      "label": "Agente de triage",
+      "sublabel": "propone y pregunta",
+      "pos": [
+        260,
+        50
+      ],
+      "size": [
+        150,
+        56
+      ]
+    },
+    {
+      "id": "decision",
+      "type": "security",
+      "label": "Decisión",
+      "sublabel": "etiqueta aprobado",
+      "pos": [
+        480,
+        50
+      ],
+      "size": [
+        150,
+        56
+      ]
+    },
+    {
+      "id": "agente",
+      "type": "backend",
+      "label": "Agente de código",
+      "sublabel": "PRs #55 y #56",
+      "pos": [
+        700,
+        50
+      ],
+      "size": [
+        150,
+        56
+      ]
+    },
+    {
+      "id": "aprob1",
+      "type": "security",
+      "label": "Aprobaciones",
+      "sublabel": "spec y código",
+      "pos": [
+        920,
+        50
+      ],
+      "size": [
+        150,
+        56
+      ]
+    },
+    {
+      "id": "dependabot",
+      "type": "backend",
+      "label": "Dependabot",
+      "sublabel": "CVE en una dependencia",
+      "pos": [
+        40,
+        330
+      ],
+      "size": [
+        150,
+        56
+      ]
+    },
+    {
+      "id": "pr51",
+      "type": "frontend",
+      "label": "PR #51",
+      "sublabel": "opentelemetry-api",
+      "pos": [
+        260,
+        330
+      ],
+      "size": [
+        150,
+        56
+      ]
+    },
+    {
+      "id": "checks",
+      "type": "security",
+      "label": "Mismos checks",
+      "sublabel": "CI, seguridad, revisor",
+      "pos": [
+        480,
+        330
+      ],
+      "size": [
+        150,
+        56
+      ]
+    },
+    {
+      "id": "aprob2",
+      "type": "security",
+      "label": "Aprobación",
+      "sublabel": "merge",
+      "pos": [
+        700,
+        330
+      ],
+      "size": [
+        150,
+        56
+      ]
+    },
+    {
+      "id": "build",
+      "type": "backend",
+      "label": "Build y firma",
+      "sublabel": "imagen y SBOM",
+      "pos": [
+        920,
+        190
+      ],
+      "size": [
+        150,
+        56
+      ]
+    },
+    {
+      "id": "promo",
+      "type": "messagebus",
+      "label": "PR de promoción",
+      "sublabel": "gitops#34 y #32",
+      "pos": [
+        700,
+        190
+      ],
+      "size": [
+        150,
+        56
+      ]
+    },
+    {
+      "id": "aprob3",
+      "type": "security",
+      "label": "Aprobación",
+      "sublabel": "verify / images",
+      "pos": [
+        480,
+        190
+      ],
+      "size": [
+        150,
+        56
+      ]
+    },
+    {
+      "id": "staging",
+      "type": "cloud",
+      "label": "Staging",
+      "sublabel": "Argo CD sincroniza",
+      "pos": [
+        260,
+        190
+      ],
+      "size": [
+        150,
+        56
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Caso 1 · nueva funcionalidad",
+      "wraps": [
+        "persona",
+        "triage",
+        "decision",
+        "agente",
+        "aprob1"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Caso 2 · parche de seguridad",
+      "wraps": [
+        "dependabot",
+        "pr51",
+        "checks",
+        "aprob2"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Camino común",
+      "wraps": [
+        "build",
+        "promo",
+        "aprob3",
+        "staging"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "e1",
+      "from": "persona",
+      "to": "triage"
+    },
+    {
+      "id": "e2",
+      "from": "triage",
+      "to": "decision"
+    },
+    {
+      "id": "e3",
+      "from": "decision",
+      "to": "agente"
+    },
+    {
+      "id": "e4",
+      "from": "agente",
+      "to": "aprob1"
+    },
+    {
+      "id": "e5",
+      "from": "aprob1",
+      "to": "build"
+    },
+    {
+      "id": "e6",
+      "from": "dependabot",
+      "to": "pr51"
+    },
+    {
+      "id": "e7",
+      "from": "pr51",
+      "to": "checks"
+    },
+    {
+      "id": "e8",
+      "from": "checks",
+      "to": "aprob2",
+      "label": "en verde"
+    },
+    {
+      "id": "e9",
+      "from": "aprob2",
+      "to": "build"
+    },
+    {
+      "id": "e10",
+      "from": "build",
+      "to": "promo"
+    },
+    {
+      "id": "e11",
+      "from": "promo",
+      "to": "aprob3"
+    },
+    {
+      "id": "e12",
+      "from": "aprob3",
+      "to": "staging",
+      "label": "merge"
+    }
+  ]
+}

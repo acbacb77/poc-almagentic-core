@@ -4,11 +4,11 @@ Los agentes de IA actuales planifican, escriben código, ejecutan herramientas y
 
 Este Trabajo Fin de Máster diseña y construye una prueba de concepto (POC) de ALM agéntico: un ciclo de vida de aplicaciones completo, desde que entra una petición hasta que se retira una versión de la API, en el que agentes basados en modelos de lenguaje (Claude) hacen el trabajo y las personas conservan las decisiones importantes. La solución tiene cuatro piezas. Hay tres repositorios con responsabilidades separadas (aplicación, plataforma y GitOps) y dos identidades no humanas de mínimo privilegio (GitHub Apps con tokens de una hora). El agente de código trabaja dentro de un *harness* de siete capas de defensa. Y el triage sigue un patrón que separa pensar de actuar: el modelo propone sin herramientas ni permisos, y un script determinista valida la propuesta y la aplica. El mismo patrón se usa en los PRs, donde un segundo agente revisa cada cambio contra la especificación y un colaborador puede pedir correcciones al agente de código con un comentario `@claude`. Por último, la aprobación de una petición y el merge de su especificación lanzan al agente sin que nadie le escriba un prompt; en la prueba, una feature completa pasó de petición a cierre en 25 minutos. La imagen resultante sale probada, firmada y con su procedencia y su SBOM verificables, y los commits del agente salen firmados por GitHub. El despliegue a staging se hace por GitOps: un bot propone, un check verifica la firma y el origen, y una persona aprueba con un merge.
 
+La POC termina con una demo grabada de dos casos de uso: una funcionalidad nueva pedida por una persona, que llegó a staging en unos 18 minutos con cuatro decisiones humanas, y un parche de seguridad que propuso Dependabot.
+
 El documento recoge el problema, el estado del arte, las decisiones de diseño con sus alternativas, la implementación, el registro completo de iteraciones con los modelos y los resultados de las pruebas. Entre esas pruebas hay un intento de *prompt injection* que el sistema detecta y neutraliza. La documentación técnica permite reproducir la POC desde cero.
 
 **Palabras clave:** agentes de IA, SDLC agéntico, ALM, Claude Code, *spec-driven development*, *prompt injection*, GitOps, seguridad de la cadena de suministro, *human-in-the-loop*.
-
-> Este documento se actualiza al cerrar cada tarea de la POC. Las secciones que aún no están completas se indican como pendientes.
 
 # Introducción
 
@@ -835,9 +835,47 @@ Una vuelta completa necesita unas 200 consultas a la API. Cada 30 segundos, eso 
 
 La primera versión con trazabilidad fue la v2.0.0 de app, con 13 PRs. La tabla mostró algo que nadie había visto: varios PRs del agente y del promotor se fusionaron sin aprobación vigente, con el bypass del administrador. En todos, un commit posterior (una ronda de `@claude`, una actualización del promotor) había descartado la aprobación anterior, o no se llegó a aprobar. El merge seguía haciéndolo una persona, así que el control humano existía, pero no quedaba registrado como aprobación. También mostró dos PRs fusionados con el revisor automático en rojo, por hallazgos sobre cambios que el responsable había autorizado en el propio PR; eso llevó a que el revisor lea las decisiones de los responsables (core#43), como se cuenta en la extensión D.
 
-## Tareas pendientes
+## Tarea 12: la demo y el cierre
 
-> La sección de la tarea 12 (guion y ensayo de la demo) se añadirá al cerrarla.
+La última tarea del plan era preparar la demo. El autor pidió un vídeo de menos de tres minutos montado por completo por el asistente, primero con subtítulos y sin voz. Salieron dos vídeos: uno de escenas animadas con datos reales y otro con una demo real grabada en el equipo del autor. En este apartado las horas están en UTC, como las guarda GitHub.
+
+### Primer vídeo: escenas animadas
+
+Las capturas de GitHub hechas desde la sesión salían sin estilos, porque el proxy bloquea sus hojas de estilo. El asistente dibujó entonces cada escena en HTML con los datos reales de la petición #44 (issue, triage, PRs, checks, promoción y horas, leídos de la API de GitHub), la grabó fotograma a fotograma con Playwright y montó el resultado con ffmpeg. La única captura real es la de Flujo ALM, que es una página propia y se ve igual desde la sesión.
+
+El autor pidió tres rondas de cambios. Quiso el usuario anonimizado, las etapas renombradas (Build, Aceptación y Deploy), una fila con las pruebas de cada etapa, los logos de las herramientas y escenas propias para la operación, el mantenimiento, las evals y los límites del agente. También pidió quitar la escena de versiones, una línea de tiempo con las horas reales de cada paso del build y un diagrama de arquitectura al final. La versión final duraba 2:58.
+
+### Segundo vídeo: la demo real
+
+Después el autor quiso grabar una demo real: crear una issue, ver las pipelines, aprobar y comprobar el despliegue en Kubernetes. Su primera idea fue pedir un Swagger, pero la aplicación ya lo servía en `/docs`, porque FastAPI lo incluye de serie. La petición pasó a ser una ruta nueva, `GET /api/v2/productos/resumen`, que se ve en el Swagger antes y después del despliegue.
+
+Antes de grabar, el asistente revisó los tres repositorios. Encontró un bloqueo que nadie había provocado: se había publicado una vulnerabilidad (CVE-2026-126360) en `opentelemetry-api` 1.45.1, la versión de `main`. Como `security / dependencies` revisa todo el lockfile, cualquier PR nuevo habría fallado, también los de la demo. Dependabot ya había abierto el arreglo (app#51). El autor lo fusionó y lo desplegó mientras lo grababa, y ese parche se convirtió en el segundo caso de uso.
+
+| | Caso 1 · nueva funcionalidad | Caso 2 · parche de seguridad |
+|---|---|---|
+| Lo inicia | Una persona, con la plantilla de petición (issue #54) | Dependabot (app#51) |
+| Agentes que intervienen | Triage, spec (#55), código (#56) y revisor | Revisor |
+| Decisiones humanas | 4: `aprobado`, spec, código y promoción (gitops#34) | 2: merge y promoción (gitops#32) |
+| Tiempo | Unos 18 minutos de la issue (12:56) al pod nuevo en staging | Unos 5 minutos del merge (12:09) a staging |
+| Resultado | Ruta nueva con 161 líneas de tests, documentada en el Swagger | Dependencia sin la vulnerabilidad y checks desbloqueados para el resto de PRs |
+
+![Figura 15. Los dos casos de uso de la demo: una funcionalidad pedida por una persona y un parche propuesto por Dependabot comparten el build, la promoción y la aprobación final.](figuras/demo.png)
+
+### Montaje
+
+Las grabaciones duraban 15 y 8 minutos, a 2560 píxeles de ancho y casi 1 GB cada una. El asistente las comprimió en el propio equipo del autor, a través del enlace de la aplicación de escritorio, y solo trajo a la sesión las copias en 1080p. Una primera versión con ffmpeg (3:24) aceleraba las esperas y quitaba las tomas en que Flujo ALM mostraba estados atrasados.
+
+Para la versión final el autor instaló el plugin de Remotion, que compone el vídeo con componentes de React. Lleva una entrada, el ciclo con sus pruebas, una diapositiva antes de cada caso de uso, la demo con zoom a la parte de la pantalla que importa y la arquitectura animada. La voz se generó con Piper (la voz `davefx` en castellano, que el autor eligió entre cuatro) y la música la sintetizó el asistente para que no tuviera derechos de terceros. Hay dos versiones de 2:33, con voz para LinkedIn y sin voz para narrarla en la defensa. El proyecto de montaje está en `docs/demo` de core.
+
+### Lo que enseñó la demo
+
+| Hallazgo | Detalle |
+|---|---|
+| Flujo ALM se adelanta en Deploy | Da la etapa por hecha al fusionar el PR de gitops, no cuando Argo CD termina. Se diagnosticó en el código y el autor decidió no cambiarlo antes de grabar; queda como trabajo futuro |
+| Argo CD tarda hasta 3 minutos | Consulta el repositorio cada 3 minutos. En la demo se pulsó *Refresh* |
+| Promoción del commit de la spec | El merge de la spec también abrió una promoción (gitops#33), que la del código dejó obsoleta |
+| Una vulnerabilidad nueva bloquea todo | Con un CVE en `main`, ningún PR pasa los checks hasta que se aplica el parche. Es el comportamiento buscado, y la razón de mantener Dependabot |
+| Puerto 3000 ocupado | Un Docker instalado como snap dentro de WSL arrancaba un Gitea en el mismo puerto que Grafana. El autor lo desinstaló |
 
 # Iteraciones con modelos, pruebas y resultados
 
@@ -1121,6 +1159,26 @@ Estas iteraciones ocurrieron intercaladas con las de la fase 19.
 | 152 | «Quiero que sea una app conectada a GitHub y desplegada con GitOps» | Convierte el generador en una aplicación con caché por ETag y la prueba en local contra GitHub (gitops#29). Ve que había subido `__pycache__` a gitops y lo corrige | Flujo ALM en vivo |
 | 153 | «Déjala y continuamos» | Mantiene la página como foto y cierra la documentación de la extensión | Extensión E cerrada |
 
+### Fase 21 · La demo (7 de noviembre a 8 de diciembre)
+
+| # | Petición del autor | Respuesta y acción del modelo | Resultado |
+|---|---|---|---|
+| 154 | «La demo es un vídeo de menos de tres minutos» | Pregunta quién lo monta y cómo será el audio | Lo monta el asistente; subtítulos sin voz |
+| 155 | (Datos para el guion) | Lee la petición #44 en la API de GitHub, ve que las capturas salen sin estilos y dibuja las escenas en HTML con datos reales | Vídeo animado (2:49) |
+| 156 | «Anonimiza, renombra etapas, ¿dónde están los tests?, añade logos y detalla operación, mantenimiento, evals y límites» | Añade la fila de pruebas por etapa, los logos y cuatro escenas nuevas; quita la de versiones | Segunda versión (2:55) |
+| 157 | «Build, aceptación y deploy como línea de tiempo; arquitectura al final» | Usa las horas reales de cada paso del build y anima la arquitectura | Tercera versión (2:58) |
+| 158 | «Quiero una demo real: issue, pipelines, aprobaciones, Argo y la app en Kubernetes» | Ve que el Swagger ya existe y propone una ruta nueva que se note en él | Petición `/api/v2/productos/resumen` |
+| 159 | «En el puerto de Grafana se abre Gitea» | Sigue el puerto 3000 desde Windows hasta un Docker instalado como snap en WSL | Grafana accesible; el autor desinstala el snap |
+| 160 | «Revisa que no falte fusionar ningún PR» | Pasa pip-audit al lockfile de `main` y encuentra el CVE que bloquea todos los PRs | app#51 fusionado antes de la demo |
+| 161 | «Grabo también el parche» | Guion del segundo caso | Caso de uso 2 |
+| 162 | Argo CD tarda y Flujo ALM se adelanta; ¿cómo paso el vídeo? | Diagnostica la causa en Flujo ALM y propone dos PRs; comprime el vídeo en el equipo del autor y lo trae | El autor descarta los PRs antes de grabar |
+| 163 | «He terminado la demo» | Revisa la grabación por fotogramas, quita las tomas con estados atrasados y monta con rótulos | Demo real (3:24) |
+| 164 | «¿Juntamos los dos vídeos? ¿Hay alguna skill?» | Recomienda un vídeo único entrelazado y propone Remotion | El autor instala Remotion |
+| 165 | «Música suave y voz» | Pide permitir Hugging Face y genera cuatro voces de muestra | Voz `davefx` |
+| 166 | «Una versión con voz y otra sin voz» | Compone el vídeo en Remotion y renderiza las dos | 2:22 |
+| 167 | «Que quede claro que son dos casos de uso» | Diapositiva, voz y subtítulo antes de cada caso | 2:33 |
+| 168 | «Vamos con el .docx» | Cierra la memoria: tarea 12, figura 15, pruebas, métricas, conclusiones y trabajo futuro | Memoria cerrada |
+
 ## Pruebas realizadas y resultados
 
 ### Pruebas automáticas
@@ -1157,6 +1215,8 @@ Estas iteraciones ocurrieron intercaladas con las de la fase 19.
 | Flujo ALM (`flujo_alm.py`) | 3 casos y la aplicación arrancada en local contra GitHub | Matriz y ficha correctas; con ETag, unas 9 consultas por vuelta tras la primera |
 | Retirada de v1 (app#38 y app#42) | v2, cabeceras de obsolescencia y 410 en staging | Respuestas correctas, 148 tests en la app, versión 2.0.0 con la retirada como cambio incompatible |
 | Contradicción en una spec (app#42) | Spec que pide no tocar tests que dependen de lo que se retira | El agente no rompe su regla, deja los tests en rojo y lo explica; una persona lo autoriza |
+| Demo real, caso 1 (issue #54) | Petición nueva con la plantilla, grabada de principio a fin | Triage en 41 s; spec y código del agente con 161 líneas de tests; cuatro decisiones humanas; ruta en staging y en el Swagger en unos 18 minutos |
+| Demo real, caso 2 (app#51) | Parche de Dependabot para CVE-2026-126360 | Checks en verde, promoción gitops#32 verificada y aprobada y Argo CD en *Healthy* unos 5 minutos después del merge |
 | Triage (`apply.py`, `build_prompt.py`) | 12 casos: salida estructurada, valores inválidos, etiquetas arbitrarias, referencias falsas, neutralización de texto, sospecha de inyección | 12/12 superadas |
 
 ### Pruebas del harness en el entorno real
@@ -1216,25 +1276,27 @@ El caso de inyección prueba el diseño en dos niveles. El modelo detectó el in
 | Saltos mayores de acciones en core | Un workflow con acciones por etiqueta | Fijarlas por SHA (core#36) | Dependabot también sirve para encontrar lo que no sigue la norma |
 | Cambio del agente descartado | Una actualización de Dependabot (setup-uv) en verde rompió los jobs del agente | Sin caché de setup-uv (core#37) | Los checks verdes de un PR de dependencias no prueban los workflows que no se ejecutan en él |
 | Promociones en conflicto | Cada merge en app abre una promoción y todas cambian la misma línea | Cerrar las intermedias | El promotor debería cerrar las que sustituye |
+| Grafana inaccesible en `localhost:3000` | Un Gitea en un Docker instalado como snap dentro de WSL ocupaba el puerto | Desinstalar el snap | Antes de una demo hay que comprobar qué responde en cada puerto |
+| Todos los PRs nuevos fallan en `security / dependencies` | Vulnerabilidad publicada en una dependencia de `main` | Fusionar antes el parche de Dependabot (app#51) | Revisar los PRs pendientes antes de una demo; el bloqueo es el comportamiento correcto |
+| Flujo ALM marca Deploy antes de tiempo | Deduce el despliegue del merge en gitops | Comprobarlo en Argo CD; pendiente leer el estado de la Application | Un panel que deduce el estado en lugar de leerlo se adelanta |
 | Prefijo «[Petición]» en los títulos de los PRs | El script copiaba el título del issue | Se quita el prefijo (core#15) | Los detalles de presentación también salen al usarlo de verdad |
 
 ## Métricas del proceso
 
 | Métrica | Valor |
 |---|---|
-| Tareas completadas | 17 de 18 (1, 2, 3, A, 4, 5, 6, 7, 8, F, 9, 10, B, 11, C, D y E) |
-| PRs fusionados | 85 (26 en core, 36 en app y 23 en gitops; doce abiertos por el agente en app, trece promociones y cuatro de Dependabot), más la documentación |
-| Pruebas automáticas | 377 superadas en `main` (57 de harness y triage, 23 de gobierno de PRs, 49 de los agentes en Actions, 8 de la cadena de suministro, 7 de la promoción, 24 de las versiones y la trazabilidad, 8 de las evals, 25 de la observabilidad y Flujo ALM y 176 de la aplicación), más 10 casos de reglas de alerta |
+| Tareas completadas | 18 de 18 (1, 2, 3, A, 4, 5, 6, 7, 8, F, 9, 10, B, 11, C, D, E y 12) |
+| PRs fusionados | 94 (27 en core, 40 en app y 27 en gitops; catorce abiertos por el agente en app, diecisiete promociones y siete de Dependabot), más la documentación |
+| Pruebas automáticas | 395 superadas en `main` (57 de harness y triage, 23 de gobierno de PRs, 49 de los agentes en Actions, 8 de la cadena de suministro, 7 de la promoción, 24 de las versiones y la trazabilidad, 8 de las evals, 25 de la observabilidad y Flujo ALM y 194 de la aplicación), más 10 casos de reglas de alerta |
 | Evals de los agentes | 13 casos; 13/13 con sonnet y con haiku (0,35 frente a 0,03 USD equivalentes por ronda) |
-| Iteraciones registradas con el asistente | 153 |
+| Iteraciones registradas con el asistente | 168 |
 | Versiones publicadas | core hasta `v1.9.x` (automáticas) y app `v1.0.0` y `v2.0.0` (con trazabilidad) |
-| Tiempo de una feature con el agente autónomo | 25 minutos de la petición al cierre (issue #18), con cuatro decisiones humanas; 25 minutos de `aprobado` a cierre en un issue abierto por una alerta (#29), con cinco |
+| Tiempo de una feature con el agente autónomo | 25 minutos de la petición al cierre (issue #18) y unos 18 minutos de la petición a staging en la demo grabada (issue #54), los dos con cuatro decisiones humanas; 25 minutos de `aprobado` a cierre en un issue abierto por una alerta (#29), con cinco |
 | Alertas convertidas en issues | 2 (una cerrada sin trabajo, otra resuelta por el agente y desplegada) |
-| Problemas de entorno resueltos | 44 |
+| Problemas de entorno resueltos | 45 |
 | Tiempo de la petición a staging (v2.0.0) | 2,3 h la #36 y 0,4 h la #40, según la tabla de trazabilidad |
 | Vulnerabilidades de diseño detectadas antes de explotarse | 2 (aprobación imposible sin identidad propia; herencia de credenciales) |
-
-> Este capítulo se ampliará con las iteraciones y pruebas de la tarea 12.
+| Vídeos de la demo | Animado (2:58) y demo real con dos casos de uso (2:33, con voz y sin voz) |
 
 # Documentación técnica reproducible
 
@@ -1449,7 +1511,12 @@ for i in $(seq 1 60); do curl -s -o /dev/null "localhost:8000/api/v1/productos?q
 2. En gitops: `estado_alm.py`, `flujo_alm.py`, `flujo.html` y sus manifiestos en `cluster/observabilidad`, el panel `proceso.json` y las reglas del grupo `proceso-alm` con la ruta `ambito="proceso"` hacia un receptor vacío. Usan el Secret `observabilidad-github` que ya existe.
 3. Abrir `http://localhost:8088` (Flujo ALM) y, en Grafana, «Proceso ALM». Si no hay datos, `http://localhost:8088/api/salud` dice por qué.
 
-> Los pasos de la tarea 12 se añadirán al completarla.
+### Tarea 12. Grabar y montar la demo
+
+1. Antes de grabar, revisar los PRs abiertos en los tres repositorios. Si los PRs fallan en `security / dependencies`, fusionar primero el parche de Dependabot y su promoción.
+2. Abrir en el navegador los repositorios, Argo CD (`https://host.docker.internal/`), el Swagger (`http://host.docker.internal:8000/docs`), Grafana y Flujo ALM (`:8088`). Comprobar que cada puerto abre lo que debe.
+3. Grabar con la Herramienta Recortes de Windows (Win+Shift+R): el Swagger antes, la petición con la plantilla, `aprobado`, la aprobación y el merge de la spec, del código y de la promoción, *Refresh* en Argo CD y el Swagger después.
+4. Montar con el proyecto de Remotion de `docs/demo` en core: cortar y acelerar los clips con ffmpeg, generar la voz con Piper (`es_ES-davefx-medium`, de Hugging Face) y lanzar `npx remotion render DemoConVoz` y `DemoSinVoz`.
 
 ## Estructura de los repositorios
 
@@ -1515,11 +1582,14 @@ poc-almagentic-gitops/
 | `image / build` falla con exit 22 tras retirar una ruta | La prueba de humo de core no debe exigir un estado concreto (core#41) |
 | El agente deja tests en rojo y dice que no puede tocarlos | Leer su explicación en el PR; si procede, autorizar con `@claude` qué tests puede adaptar |
 | La versión de una retirada sale menor | Fusionar un PR con `!` en el título antes de lanzar `release` |
+| `localhost:3000` abre otra aplicación | Buscar el proceso con `Get-NetTCPConnection -LocalPort 3000`; si es `wslrelay`, mirar dentro de WSL con `sudo ss -ltnp` |
+| Argo CD tarda en desplegar después de fusionar la promoción | Pulsar *Refresh* en la aplicación: consulta el repositorio cada 3 minutos |
+| Flujo ALM marca Deploy antes que Argo CD | Limitación conocida: comprobar el estado en Argo CD |
 | El merge de la spec no lanza la implementación | La rama del PR debe empezar por `spec/<issue>-` y venir del mismo repositorio |
 
 # Conclusiones y trabajo futuro
 
-## Conclusiones provisionales
+## Conclusiones
 
 1. El SDLC agéntico mantiene las fases y desplaza el trabajo humano hacia la especificación y la revisión. En esta POC el autor dedicó su esfuerzo a decidir, revisar y aprobar, mientras el asistente investigaba e implementaba.
 2. La identidad propia del agente es también un requisito funcional. Sin ella, GitHub no permite que una persona apruebe el trabajo del agente.
@@ -1540,9 +1610,20 @@ poc-almagentic-gitops/
 14. Para retirar una versión hacen falta datos además de una fecha. La fecha de `Sunset` avisa a los clientes; el tráfico dice si se puede retirar, y quien decide adelantarla o retrasarla es una persona que deja la decisión escrita en la petición. El agente hizo el trabajo mecánico de las dos peticiones; lo difícil fue lo que tuvo que decidir una persona: la moneda, la contradicción de la spec y el número de la versión.
 15. La visibilidad del proceso forma parte del gobierno. Con agentes que trabajan solos, la persona solo decide bien si ve a tiempo qué le toca, y solo puede rendir cuentas si después puede reconstruir qué pasó. La trazabilidad encontró desviaciones (merges con bypass, avisos ignorados) que ninguna revisión había detectado, y Flujo ALM convirtió el estado de tres repositorios en una cola de acciones concretas.
 
+16. La demo real fue también la última prueba, y salió con dos casos de uso porque el sistema funcionó. Antes de grabar apareció un bloqueo que nadie había provocado: una vulnerabilidad publicada en una dependencia de `main` paraba cualquier PR. Los checks hicieron lo que debían, y el arreglo llegó por el mismo ciclo, propuesto por Dependabot y aprobado por una persona. Después, una funcionalidad pedida en una issue llegó a staging en unos 18 minutos, sin escribir ningún prompt y con cuatro decisiones humanas.
+
 ## Trabajo futuro
 
-> Esta sección se completará al cerrar la POC con los resultados de las tareas restantes y las líneas de evolución: evaluación sistemática del harness al cambiar de modelo, telemetría centralizada de agentes y extensión a varios repositorios de aplicación.
+| Línea | Qué falta |
+|---|---|
+| Flujo ALM | Leer el estado real de la Application de Argo CD para marcar Deploy solo con el pod sincronizado y sano |
+| Promotor | Cerrar las promociones que una nueva deja obsoletas y no promocionar commits de solo documentación o spec |
+| Argo CD | Un webhook o un intervalo de consulta menor, para no depender de *Refresh* |
+| Robustez de los agentes | Prueba de humo de los workflows del agente en el CI de core y sandbox operativo en Ubuntu 26.04 |
+| Evals | Casos más difíciles, repeticiones y la decisión de pasar el triage a haiku; evaluación sistemática del harness al cambiar de modelo |
+| Gobierno | Exigir la aprobación del último push o quitar el bypass del administrador en gitops |
+| Seguridad del clúster | Verificar firmas también dentro del clúster (Kyverno o sigstore policy-controller), CodeQL en app y construcción reproducible de la imagen |
+| Escala | Telemetría centralizada de los agentes y varios repositorios de aplicación sobre la misma plataforma |
 
 # Referencias
 

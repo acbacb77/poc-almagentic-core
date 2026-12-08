@@ -2,7 +2,7 @@
 
 Registro de todo lo hecho en la POC: decisiones, pasos manuales, PRs y problemas resueltos. Se actualiza al cerrar cada tarea, junto con la [memoria del TFM](../tfm/README.md), que es requisito para cerrar la POC.
 
-**Última actualización:** 7 de noviembre de 2026 · **Avance:** 17 de 18 tareas (1, 2, 3, A, 4, 5, 6, 7, 8, F, 9, 10, B, 11, C, D y E)
+**Última actualización:** 8 de diciembre de 2026 · **Avance:** 18 de 18 tareas (POC completa)
 
 **Cada tarea tiene sus prerrequisitos manuales y sus subtareas en orden.** **Leyenda de responsables:** Usuario 👤 (acción manual) · Claude 🤖 (sesión de trabajo) · Agente (bot `almagentic-agent` en el devcontainer) · Automático ⚙️ (GitHub Actions, Argo CD)
 
@@ -77,7 +77,7 @@ Las tareas con letra son **extensiones ALM**: se añadieron al plan original y s
 | ↳ C | Mantenimiento continuo | Extensión ALM (entre 11 y 12) | ✅ Hecha |
 | ↳ D | Retirada de un endpoint v1 | Extensión ALM (entre 11 y 12) | ✅ Hecha |
 | ↳ E | Trazabilidad y cuadro de mando del proceso | Extensión ALM (entre 11 y 12) | ✅ Hecha |
-| **12** | Guion y ensayo de la demo | Principal | Pendiente |
+| **12** | Guion y ensayo de la demo | Principal | ✅ Hecha |
 
 ---
 
@@ -679,9 +679,9 @@ Prometheus vigila la API en staging. Una alerta llega por Alertmanager a un puen
 
 ---
 
-## Tarea 12 · Guion y ensayo de la demo ⬜
+## Tarea 12 · Guion y ensayo de la demo ✅
 
-Narrativa, métricas, plan B grabado y cierre de la memoria del TFM (requisito para finalizar la POC).
+Vídeo animado con datos reales y demo real grabada con dos casos de uso (nueva funcionalidad y parche de seguridad), montada con Remotion con voz y sin voz. Memoria del TFM cerrada.
 
 ### Prerrequisitos manuales
 
@@ -691,12 +691,20 @@ Narrativa, métricas, plan B grabado y cierre de la memoria del TFM (requisito p
 
 | # | Subtarea | Quién | Estado | Enlaces |
 |---|---|---|---|---|
-| 12.1 | Guion de la demo | Claude 🤖 | ⬜ |  |
-| 12.2 | Ensayo y grabación del plan B | Usuario 👤 | ⬜ |  |
-| 12.3 | Completar la memoria del TFM con todas las tareas | Claude 🤖 | ⬜ |  |
-| 12.4 | Revisión final de la memoria (15-45 páginas) y datos de portada | Usuario 👤 | ⬜ |  |
+| 12.1 | Vídeo animado con los datos reales de la petición #44 (tres versiones) | Claude 🤖 | ⬜ |  |
+| 12.2 | Parche de seguridad antes de la demo: CVE en opentelemetry-api bloqueaba todos los PRs | Usuario 👤 | ✅ | [app#51](https://github.com/acbacb77/poc-almagentic-app/pull/51) · [gitops#32](https://github.com/acbacb77/poc-almagentic-gitops/pull/32) |
+| 12.3 | Demo real: petición #54 de la issue a staging en unos 18 minutos | Usuario 👤 | ✅ | [app#55](https://github.com/acbacb77/poc-almagentic-app/pull/55) · [app#56](https://github.com/acbacb77/poc-almagentic-app/pull/56) · [gitops#34](https://github.com/acbacb77/poc-almagentic-gitops/pull/34) |
+| 12.4 | Montaje con Remotion: voz Piper, música propia, versiones con voz y sin voz (2:33) | Claude 🤖 | ⬜ |  |
+| 12.5 | Memoria cerrada: tarea 12, fase 21, figura 15, métricas, conclusiones y trabajo futuro | Claude 🤖 | ✅ | [core#47](https://github.com/acbacb77/poc-almagentic-core/pull/47) |
+| 12.6 | Datos de portada y revisión final | Usuario 👤 | ⬜ |  |
 
-_Subtareas previstas: se ajustarán al llegar a la tarea._
+### Detalle
+
+**Vídeos**: animado (2:58, escenas en HTML con datos de GitHub) y demo real (2:33, con voz y sin voz). Proyecto de montaje en `docs/demo` (Remotion, Piper y ffmpeg).
+
+**Antes de grabar**: revisar PRs abiertos; si todos fallan en `security / dependencies`, fusionar primero el parche de Dependabot. Comprobar que `localhost:3000` es Grafana (un Gitea en un Docker snap de WSL lo ocupaba). Tras fusionar la promoción, pulsar *Refresh* en Argo CD.
+
+**Limitaciones vistas**: Flujo ALM marca Deploy al fusionar en gitops, antes de que Argo CD termine; el merge de una spec también abre una promoción (gitops#33, a cerrar sin fusionar).
 
 ---
 

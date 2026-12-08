@@ -1778,31 +1778,70 @@ const TASKS = [
   "id": "12",
   "title": "Guion y ensayo de la demo",
   "phase": "Gobierno",
-  "status": "todo",
-  "desc": "Narrativa, métricas, plan B grabado y cierre de la memoria del TFM (requisito para finalizar la POC).",
+  "status": "done",
+  "desc": "Vídeo animado con datos reales y demo real grabada con dos casos de uso (nueva funcionalidad y parche de seguridad), montada con Remotion con voz y sin voz. Memoria del TFM cerrada.",
   "alm": null,
   "prereqs": [],
   "subs": [
    [
-    "Guion de la demo",
+    "Vídeo animado con los datos reales de la petición #44 (tres versiones)",
     "claude",
     false,
     []
    ],
    [
-    "Ensayo y grabación del plan B",
+    "Parche de seguridad antes de la demo: CVE en opentelemetry-api bloqueaba todos los PRs",
     "usuario",
-    false,
-    []
+    true,
+    [
+     {
+      "label": "app#51",
+      "href": "https://github.com/acbacb77/poc-almagentic-app/pull/51"
+     },
+     {
+      "label": "gitops#32",
+      "href": "https://github.com/acbacb77/poc-almagentic-gitops/pull/32"
+     }
+    ]
    ],
    [
-    "Completar la memoria del TFM con todas las tareas",
+    "Demo real: petición #54 de la issue a staging en unos 18 minutos",
+    "usuario",
+    true,
+    [
+     {
+      "label": "app#55",
+      "href": "https://github.com/acbacb77/poc-almagentic-app/pull/55"
+     },
+     {
+      "label": "app#56",
+      "href": "https://github.com/acbacb77/poc-almagentic-app/pull/56"
+     },
+     {
+      "label": "gitops#34",
+      "href": "https://github.com/acbacb77/poc-almagentic-gitops/pull/34"
+     }
+    ]
+   ],
+   [
+    "Montaje con Remotion: voz Piper, música propia, versiones con voz y sin voz (2:33)",
     "claude",
     false,
     []
    ],
    [
-    "Revisión final de la memoria (15-45 páginas) y datos de portada",
+    "Memoria cerrada: tarea 12, fase 21, figura 15, métricas, conclusiones y trabajo futuro",
+    "claude",
+    true,
+    [
+     {
+      "label": "core#47",
+      "href": "https://github.com/acbacb77/poc-almagentic-core/pull/47"
+     }
+    ]
+   ],
+   [
+    "Datos de portada y revisión final",
     "usuario",
     false,
     []
