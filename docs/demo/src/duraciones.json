@@ -1,0 +1,16 @@
+{
+ "intro": 6.87,
+ "ciclo": 12.54,
+ "caso1": 3.8,
+ "peticion": 8.2,
+ "triage": 9.16,
+ "spec": 10.53,
+ "codigo": 11.18,
+ "build": 9.62,
+ "deploy1": 3.63,
+ "deploy2": 5.94,
+ "caso2": 3.72,
+ "parche": 8.34,
+ "cierre1": 6.11,
+ "cierre2": 3.8
+}

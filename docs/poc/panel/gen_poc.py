@@ -213,13 +213,15 @@ TASKS = [
                ("Panel «Flujo ALM» como página publicada (foto de datos; tres diseños)", "claude", True, [pr("core", 40)]),
                ("Flujo ALM como aplicación del clúster, en vivo con ETag", "claude", True, [pr("gitops", 29)]),
                ("El revisor lee las decisiones; la trazabilidad distingue PRs propios", "claude", True, [pr("core", 43)])]),
-    dict(id="12", title="Guion y ensayo de la demo", phase="Gobierno", status="todo",
-         desc="Narrativa, métricas, plan B grabado y cierre de la memoria del TFM (requisito para finalizar la POC).",
+    dict(id="12", title="Guion y ensayo de la demo", phase="Gobierno", status="done",
+         desc="Vídeo animado con datos reales y demo real grabada con dos casos de uso (nueva funcionalidad y parche de seguridad), montada con Remotion con voz y sin voz. Memoria del TFM cerrada.",
          prereqs=[],
-         subs=[("Guion de la demo", "claude", False, []),
-               ("Ensayo y grabación del plan B", "usuario", False, []),
-               ("Completar la memoria del TFM con todas las tareas", "claude", False, []),
-               ("Revisión final de la memoria (15-45 páginas) y datos de portada", "usuario", False, [])]),
+         subs=[("Vídeo animado con los datos reales de la petición #44 (tres versiones)", "claude", False, []),
+               ("Parche de seguridad antes de la demo: CVE en opentelemetry-api bloqueaba todos los PRs", "usuario", True, [pr("app", 51), pr("gitops", 32)]),
+               ("Demo real: petición #54 de la issue a staging en unos 18 minutos", "usuario", True, [pr("app", 55), pr("app", 56), pr("gitops", 34)]),
+               ("Montaje con Remotion: voz Piper, música propia, versiones con voz y sin voz (2:33)", "claude", False, []),
+               ("Memoria cerrada: tarea 12 y figura 15; registro de iteraciones depurado; conclusiones sobre la IA como copiloto", "claude", True, [pr("core", 51)]),
+               ("Datos de portada y revisión final", "usuario", False, [])]),
 ]
 
 # Detalle extra de la bitácora, que se añade tras las subtareas
@@ -338,6 +340,11 @@ DETAILS = {
 **Versiones de la app** (repo `poc-almagentic-app`): *Actions → release → Run workflow* sobre `main`, después de que `supply-chain` termine para ese commit. Si falla con «Nada que publicar», desde la última versión solo hubo documentación o pruebas; con «Imagen no publicada», espera a `supply-chain`.
 
 **Primera versión**: `v1.0.0` = `ghcr.io/acbacb77/poc-almagentic-app@sha256:8ace64ae…` (commit `3898e7c`), desplegada con gitops#6.""",
+    "12": """**Vídeos**: animado (2:58, escenas en HTML con datos de GitHub) y demo real (2:33, con voz y sin voz). Proyecto de montaje en `docs/demo` (Remotion, Piper y ffmpeg).
+
+**Antes de grabar**: revisar PRs abiertos; si todos fallan en `security / dependencies`, fusionar primero el parche de Dependabot. Comprobar que `localhost:3000` es Grafana (un Gitea en un Docker snap de WSL lo ocupaba). Tras fusionar la promoción, pulsar *Refresh* en Argo CD.
+
+**Limitaciones vistas**: Flujo ALM marca Deploy al fusionar en gitops, antes de que Argo CD termine; el merge de una spec también abre una promoción (gitops#33, a cerrar sin fusionar).""",
     "E": """**Decisiones**: el cuadro de mando vive en el clúster (es lo único que ve a la vez GitHub y Argo CD); la trazabilidad va en cada Release; las alertas del proceso solo se ven en Grafana y no abren issues.
 
 **Dónde mirar**: **Flujo ALM** en `localhost:8088` (una fila por petición, sus 8 etapas en columnas, la cola «Lo que te toca» y una ficha por casilla; `/api/salud` dice si la última lectura de GitHub funcionó). **Proceso ALM** en Grafana para métricas DORA y alertas. Cada Release de app termina con la tabla de trazabilidad y lleva `trazabilidad.json`.

@@ -12,8 +12,10 @@ Documento Word de la POC para el Trabajo Fin de Máster. Es un documento vivo: s
 
 ```bash
 docs/tfm/figuras/build_figuras.sh   # requiere archify (ver cabecera del script), Playwright y Pillow
-node docs/tfm/build_tfm.js
+TFM_AUTOR="Nombre Apellidos" TFM_TUTOR="Nombre Apellidos" node docs/tfm/build_tfm.js
 ```
+
+Sin `TFM_AUTOR` y `TFM_TUTOR`, la portada lleva los marcadores «[Nombre del autor]» y «[Nombre del tutor]».
 
 Al abrir el `.docx` en Word, actualizar el índice: clic derecho → Actualizar campos.
 

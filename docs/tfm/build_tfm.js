@@ -16,10 +16,10 @@ const META = {
   titulo: "ALM agéntico",
   subtitulo: "Diseño y validación de un ciclo de vida de aplicaciones gobernado con agentes de IA",
   tipo: "Trabajo Fin de Máster · Máster en Inteligencia Artificial",
-  autor: "[Nombre del autor]",
-  tutor: "[Nombre del tutor]",
-  fecha: "Octubre de 2026",
-  version: "Versión de trabajo · se actualiza al cerrar cada tarea de la POC",
+  autor: process.env.TFM_AUTOR || "[Nombre del autor]",
+  tutor: process.env.TFM_TUTOR || "[Nombre del tutor]",
+  fecha: "Diciembre de 2026",
+  version: "Versión final",
 };
 
 const FONT = "Calibri";
