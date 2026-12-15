@@ -9,7 +9,7 @@ import {
   staticFile,
   useCurrentFrame,
 } from "remotion";
-import { C, DISP, ETAPAS, FONT, FPS, Logo, MONO, type Icono } from "./tema";
+import { C, DISP, ETAPAS, FONT, Fondo, FPS, Logo, MONO, type Icono } from "./tema";
 
 const cl = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 const suave = Easing.bezier(0.16, 1, 0.3, 1);
@@ -44,15 +44,16 @@ export const Subtitulos: React.FC<{ lineas: Subtitulo[] }> = ({ lineas }) => {
         maxWidth: 1620,
         width: "max-content",
         textAlign: "center",
-        background: "rgba(20,26,36,.94)",
-        color: "#fff",
+        background: "rgba(11,17,36,.95)",
+        borderLeft: `6px solid ${C.lima}`,
+        color: C.ink,
         fontFamily: FONT,
         fontSize: 36,
         lineHeight: 1.35,
         fontWeight: 500,
         padding: "16px 34px",
-        borderRadius: 14,
-        boxShadow: "0 8px 30px rgba(0,0,0,.3)",
+        borderRadius: 10,
+        boxShadow: "0 10px 34px rgba(0,0,0,.45)",
         opacity: op,
       }}
     >
@@ -74,7 +75,8 @@ export const Intro: React.FC = () => {
     ["prom", "Prometheus"],
   ];
   return (
-    <AbsoluteFill style={{ background: C.paper, fontFamily: FONT, color: C.ink }}>
+    <AbsoluteFill style={{ fontFamily: FONT, color: C.ink }}>
+      <Fondo />
       <div
         style={{
           position: "absolute",
@@ -82,7 +84,7 @@ export const Intro: React.FC = () => {
           top: 222,
           width: 220,
           height: 8,
-          background: C.agente,
+          background: C.lima,
           transformOrigin: "left",
           scale: `${interpolate(f, [0, 0.8 * FPS], [0, 1], { ...cl, easing: suave })} 1`,
         }}
@@ -91,8 +93,8 @@ export const Intro: React.FC = () => {
         <Aparece t={0.1} style={{ fontSize: 28, letterSpacing: ".16em", textTransform: "uppercase", color: C.soft, fontWeight: 600 }}>
           Prueba de concepto · Trabajo Fin de Máster en IA
         </Aparece>
-        <Aparece t={0.3} style={{ fontFamily: DISP, fontSize: 170, fontWeight: 700, letterSpacing: "-.03em", lineHeight: 1, marginTop: 26 }}>
-          ALM agéntico
+        <Aparece t={0.3} style={{ fontFamily: DISP, fontSize: 180, fontWeight: 800, letterSpacing: "-.035em", lineHeight: 1, marginTop: 26 }}>
+          Agentic <span style={{ color: C.lima }}>ALM</span>
         </Aparece>
         <Aparece t={0.8} style={{ fontSize: 46, color: C.soft, marginTop: 30, maxWidth: 1350, lineHeight: 1.3 }}>
           Un ciclo de vida del software en el que los agentes de IA escriben y prueban, y las personas deciden.
@@ -114,7 +116,7 @@ export const Intro: React.FC = () => {
 };
 
 /* ---------------- Ciclo ---------------- */
-const CICLO: { n: string; quien: string; tipo: "persona" | "agente" | "maq"; humano?: boolean; logos: Icono[]; prueba: string }[] = [
+export const CICLO: { n: string; quien: string; tipo: "persona" | "agente" | "maq"; humano?: boolean; logos: Icono[]; prueba: string }[] = [
   { n: "Petición", quien: "persona o alerta", tipo: "persona", logos: ["github", "prom"], prueba: "plantilla validada" },
   { n: "Triage", quien: "agente", tipo: "agente", logos: ["claude", "actions"], prueba: "un script valida la propuesta" },
   { n: "Decisión", quien: "persona", tipo: "persona", humano: true, logos: ["github"], prueba: "" },
@@ -124,21 +126,22 @@ const CICLO: { n: string; quien: string; tipo: "persona" | "agente" | "maq"; hum
   { n: "Aceptación", quien: "bot · aprueba persona", tipo: "maq", humano: true, logos: ["github", "sello"], prueba: "verify / images: firma y origen" },
   { n: "Deploy", quien: "Argo CD", tipo: "maq", logos: ["argo", "k8s"], prueba: "sondas /health y alertas" },
 ];
-const chipColor = { persona: [C.personaBg, "#8a5d00"], agente: [C.agenteBg, C.agente], maq: [C.maqBg, C.maq] } as const;
+export const chipColor = { persona: [C.personaBg, C.persona], agente: [C.agenteBg, C.agente], maq: [C.maqBg, C.maq] } as const;
 
 export const Ciclo: React.FC<{ subs: Subtitulo[] }> = ({ subs }) => {
   const f = useCurrentFrame();
   return (
-    <AbsoluteFill style={{ background: C.paper, fontFamily: FONT, color: C.ink }}>
+    <AbsoluteFill style={{ fontFamily: FONT, color: C.ink }}>
+      <Fondo />
       <Aparece t={0} style={{ position: "absolute", left: 96, top: 60, fontSize: 22, letterSpacing: ".14em", textTransform: "uppercase", color: C.soft, fontWeight: 600 }}>
-        <b style={{ color: C.ink, marginRight: 14 }}>01</b>El ciclo, sus herramientas y sus pruebas
+        <b style={{ color: C.lima, marginRight: 14 }}>01</b>El ciclo, sus herramientas y sus pruebas
       </Aparece>
       <div style={{ position: "absolute", left: 96, right: 96, top: 140, display: "flex", gap: 16 }}>
         {CICLO.map((e, i) => {
           const ring = interpolate(f, [4.2 * FPS, 4.7 * FPS], [0, 1], cl);
           return (
             <Aparece key={e.n} t={0.4 + i * 0.3} style={{ flex: 1, position: "relative" }}>
-              <div style={{ height: 250, borderRadius: 16, background: "#fff", border: `2px solid ${C.line}`, display: "flex", flexDirection: "column", padding: "20px 16px", position: "relative" }}>
+              <div style={{ height: 250, borderRadius: 16, background: C.panel, border: `2px solid ${C.line}`, display: "flex", flexDirection: "column", padding: "20px 16px", position: "relative" }}>
                 <div style={{ fontFamily: MONO, fontSize: 20, color: C.soft }}>0{i + 1}</div>
                 <div style={{ fontFamily: DISP, fontSize: 32, fontWeight: 700, marginTop: 4 }}>{e.n}</div>
                 <Aparece t={3.2 + i * 0.12} style={{ display: "flex", gap: 10, marginTop: "auto" }}>
@@ -162,7 +165,7 @@ export const Ciclo: React.FC<{ subs: Subtitulo[] }> = ({ subs }) => {
                   lineHeight: 1.3,
                   fontWeight: 600,
                   background: e.prueba ? C.maqBg : "transparent",
-                  border: e.prueba ? "2px solid #9fd6c7" : `2px dashed ${C.line}`,
+                  border: e.prueba ? `2px solid ${C.maq}55` : `2px dashed ${C.line}`,
                   color: e.prueba ? C.maq : C.soft,
                 }}
               >
@@ -187,7 +190,7 @@ const Toma: React.FC<{ t: Toma }> = ({ t }) => {
   const f = useCurrentFrame();
   const z = interpolate(f, [0, t.seg * FPS], [t.z0, t.z1], { ...cl, easing: Easing.inOut(Easing.quad) });
   return (
-    <AbsoluteFill style={{ background: "#e9e6df", overflow: "hidden" }}>
+    <AbsoluteFill style={{ background: C.bg, overflow: "hidden" }}>
       <Video
         src={staticFile(`clips/${t.src}.mp4`)}
         muted
@@ -219,12 +222,12 @@ export const BloqueDemo: React.FC<{
         ))}
       </Series>
       {/* chip de etapa y hora real */}
-      <div style={{ position: "absolute", left: 28, top: 30, display: "flex", gap: 12, alignItems: "center", background: C.ink, color: "#fff", borderRadius: 999, padding: "10px 22px", fontSize: 26, fontWeight: 700, boxShadow: "0 6px 20px rgba(0,0,0,.25)" }}>
+      <div style={{ position: "absolute", left: 28, top: 30, display: "flex", gap: 12, alignItems: "center", background: C.bg, color: C.ink, border: `2px solid ${C.lima}`, borderRadius: 999, padding: "10px 22px", fontSize: 26, fontWeight: 700, boxShadow: "0 6px 20px rgba(0,0,0,.35)" }}>
         {titulo}
-        <span style={{ fontFamily: MONO, fontWeight: 400, fontSize: 20, color: C.amarillo }}>{hora}</span>
+        <span style={{ fontFamily: MONO, fontWeight: 400, fontSize: 20, color: C.lima }}>{hora}</span>
       </div>
       {/* seguidor de etapas */}
-      <div style={{ position: "absolute", right: 28, top: 30, display: "flex", gap: 6, background: "rgba(20,26,36,.92)", borderRadius: 999, padding: "8px 10px" }}>
+      <div style={{ position: "absolute", right: 28, top: 30, display: "flex", gap: 6, background: "rgba(11,17,36,.94)", borderRadius: 999, padding: "8px 10px" }}>
         {ETAPAS.map((n, i) => (
           <span
             key={n}
@@ -233,8 +236,8 @@ export const BloqueDemo: React.FC<{
               fontWeight: 600,
               padding: "5px 10px",
               borderRadius: 999,
-              background: i === etapa ? C.amarillo : "transparent",
-              color: i === etapa ? C.ink : i < etapa || etapa === -1 ? "#7fd1b9" : "#9aa3b2",
+              background: i === etapa ? C.lima : "transparent",
+              color: i === etapa ? C.bg : i < etapa || etapa === -1 ? C.maq : C.soft,
             }}
           >
             {n}
@@ -242,8 +245,8 @@ export const BloqueDemo: React.FC<{
         ))}
       </div>
       {/* banda de entrada de etapa */}
-      <div style={{ position: "absolute", left: 0, right: 0, top: 410, height: 260, background: "rgba(20,26,36,.9)", opacity: banda, display: "flex", alignItems: "center", justifyContent: "center", gap: 28 }}>
-        <span style={{ fontFamily: DISP, fontSize: 96, fontWeight: 800, color: "#fff", translate: `${(1 - banda) * -40}px 0px` }}>{titulo}</span>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 410, height: 260, background: "rgba(11,17,36,.92)", borderTop: `4px solid ${C.lima}`, borderBottom: `4px solid ${C.lima}`, opacity: banda, display: "flex", alignItems: "center", justifyContent: "center", gap: 28 }}>
+        <span style={{ fontFamily: DISP, fontSize: 92, fontWeight: 800, color: C.ink, translate: `${(1 - banda) * -40}px 0px` }}>{titulo}</span>
       </div>
       {extra}
       <Subtitulos lineas={subs} />
@@ -253,7 +256,7 @@ export const BloqueDemo: React.FC<{
 
 /* ---------------- Arquitectura y cierre ---------------- */
 const Caja: React.FC<{ x: number; y: number; w: number; h: number; t: number; tit: string; sub: string; logo?: React.ReactNode; estilo?: React.CSSProperties }> = ({ x, y, w, h, t, tit, sub, logo, estilo }) => (
-  <Aparece t={t} style={{ position: "absolute", left: x, top: y, width: w, height: h, background: "#fff", border: `1.5px solid ${C.line}`, borderRadius: 12, padding: "10px 16px", ...estilo }}>
+  <Aparece t={t} style={{ position: "absolute", left: x, top: y, width: w, height: h, background: C.panel, border: `1.5px solid ${C.line}`, borderRadius: 12, padding: "10px 16px", ...estilo }}>
     <div style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 23, fontWeight: 700 }}>
       {logo}
       {tit}
@@ -262,8 +265,8 @@ const Caja: React.FC<{ x: number; y: number; w: number; h: number; t: number; ti
   </Aparece>
 );
 const Marco: React.FC<{ x: number; y: number; w: number; h: number; t: number; tit: string; logo: Icono; col: string }> = ({ x, y, w, h, t, tit, logo, col }) => (
-  <Aparece t={t} style={{ position: "absolute", left: x, top: y, width: w, height: h, border: `2px dashed ${col}`, borderRadius: 20, background: "rgba(255,255,255,.35)" }}>
-    <div style={{ position: "absolute", left: 18, top: -20, background: C.paper, padding: "0 10px", display: "flex", gap: 8, alignItems: "center", fontSize: 22, fontWeight: 700, color: col }}>
+  <Aparece t={t} style={{ position: "absolute", left: x, top: y, width: w, height: h, border: `2px dashed ${col}`, borderRadius: 20, background: "rgba(255,255,255,.03)" }}>
+    <div style={{ position: "absolute", left: 18, top: -22, background: C.bg2, border: `1.5px solid ${col}`, borderRadius: 999, padding: "2px 14px", display: "flex", gap: 8, alignItems: "center", fontSize: 22, fontWeight: 700, color: col }}>
       <Logo k={logo} s={28} />
       {tit}
     </div>
@@ -299,7 +302,7 @@ const Ruta: React.FC<{ d: string; t: number; alerta: boolean }> = ({ d, t, alert
   }
   return (
     <>
-      <path ref={ref} d={d} fill="none" stroke="#7a8190" strokeWidth={2.5} strokeDasharray={len} strokeDashoffset={len * (1 - p)} />
+      <path ref={ref} d={d} fill="none" stroke={C.soft} strokeWidth={2.5} strokeDasharray={len} strokeDashoffset={len * (1 - p)} />
       {punto}
     </>
   );
@@ -310,9 +313,10 @@ export const Arquitectura: React.FC<{ subs: Subtitulo[] }> = ({ subs }) => {
   const lema = interpolate(f, [7.2 * FPS, 7.8 * FPS], [0, 1], { ...cl, easing: suave });
   const ag = (y: number, t: number, n: string, s: string, l: Icono) => <Caja x={720} y={y} w={350} h={68} t={t} tit={n} sub={s} logo={<Logo k={l} s={24} />} estilo={{ padding: "8px 14px" }} />;
   return (
-    <AbsoluteFill style={{ background: C.paper, fontFamily: FONT, color: C.ink }}>
+    <AbsoluteFill style={{ fontFamily: FONT, color: C.ink }}>
+      <Fondo />
       <Aparece t={0} style={{ position: "absolute", left: 96, top: 56, fontSize: 22, letterSpacing: ".14em", textTransform: "uppercase", color: C.soft, fontWeight: 600 }}>
-        <b style={{ color: C.ink, marginRight: 14 }}>10</b>La arquitectura del ALM agéntico
+        <b style={{ color: C.lima, marginRight: 14 }}>10</b>La arquitectura de Agentic ALM
       </Aparece>
       <Aparece t={0.3} style={{ position: "absolute", right: 96, top: 46, display: "flex", gap: 34, fontSize: 22, color: C.soft }}>
         {[
@@ -326,9 +330,9 @@ export const Arquitectura: React.FC<{ subs: Subtitulo[] }> = ({ subs }) => {
           </span>
         ))}
       </Aparece>
-      <Marco x={320} y={180} w={1030} h={560} t={0.3} tit="GitHub" logo="github" col={C.ink} />
-      <Marco x={1390} y={180} w={440} h={560} t={0.5} tit="Clúster Kubernetes" logo="k8s" col="#326ce5" />
-      <Marco x={700} y={235} w={390} h={345} t={0.9} tit="GitHub Actions" logo="actions" col="#2088ff" />
+      <Marco x={320} y={180} w={1030} h={560} t={0.3} tit="GitHub" logo="github" col={C.soft} />
+      <Marco x={1390} y={180} w={440} h={560} t={0.5} tit="Clúster Kubernetes" logo="k8s" col="#5b8cff" />
+      <Marco x={700} y={235} w={390} h={345} t={0.9} tit="GitHub Actions" logo="actions" col="#4aa3ff" />
       <Caja x={96} y={360} w={180} h={110} t={0.2} tit="Persona" sub="pide, responde y aprueba" estilo={{ borderColor: C.persona, background: C.personaBg }} />
       <Caja x={350} y={245} w={310} h={140} t={0.7} tit="app" sub="issues, specs, código, PRs y releases" />
       <Caja x={350} y={410} w={310} h={140} t={0.8} tit="core" sub="workflows reutilizables, prompts y harness" />
@@ -349,11 +353,11 @@ export const Arquitectura: React.FC<{ subs: Subtitulo[] }> = ({ subs }) => {
           <Ruta key={i} d={d} t={t} alerta={a} />
         ))}
       </svg>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 830, textAlign: "center", fontFamily: DISP, fontSize: 58, fontWeight: 700, opacity: lema, translate: `0px ${(1 - lema) * 20}px` }}>
-        <span style={{ color: C.agente }}>El agente escribe.</span> <span style={{ color: C.maq }}>La máquina comprueba.</span> <span style={{ color: "#b07d00" }}>La persona decide.</span>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 830, textAlign: "center", fontFamily: DISP, fontSize: 50, fontWeight: 700, opacity: lema, translate: `0px ${(1 - lema) * 20}px` }}>
+        <span style={{ color: C.agente }}>El agente escribe.</span> <span style={{ color: C.maq }}>La máquina comprueba.</span> <span style={{ color: C.persona }}>La persona decide.</span>
       </div>
       <div style={{ position: "absolute", left: 0, right: 0, top: 940, textAlign: "center", fontSize: 26, color: C.soft, opacity: lema }}>
-        ALM agéntico · POC del Trabajo Fin de Máster en IA · <span style={{ fontFamily: MONO }}>github.com/acbacb77</span>
+        Agentic ALM · POC del Trabajo Fin de Máster en IA
       </div>
       <Sequence from={0} durationInFrames={Math.round(7 * FPS)}>
         <Subtitulos lineas={subs} />
@@ -368,7 +372,7 @@ export const TarjetaCVE: React.FC = () => {
   const f = useCurrentFrame();
   const out = interpolate(f, [7.5 * FPS, 8 * FPS], [1, 0], cl);
   return (
-    <div style={{ position: "absolute", right: 60, top: 120, width: 560, background: "#fff", borderRadius: 16, border: `2px solid ${C.rojo}`, boxShadow: "0 14px 40px rgba(0,0,0,.25)", padding: "22px 26px", fontFamily: FONT, opacity: e.opacity * out, translate: e.translate }}>
+    <div style={{ position: "absolute", right: 60, top: 120, width: 560, background: C.panel, color: C.ink, borderRadius: 16, border: `2px solid ${C.rojo}`, boxShadow: "0 14px 40px rgba(0,0,0,.25)", padding: "22px 26px", fontFamily: FONT, opacity: e.opacity * out, translate: e.translate }}>
       <div style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 22, fontWeight: 700, color: C.rojo }}>
         <Logo k="dependabot" s={30} /> Alerta de seguridad
       </div>
@@ -397,17 +401,18 @@ export const CasoUso: React.FC<{
   const f = useCurrentFrame();
   const barra = interpolate(f, [0, 0.7 * FPS], [0, 1], { ...cl, easing: suave });
   return (
-    <AbsoluteFill style={{ background: C.ink, fontFamily: FONT, color: "#fff" }}>
-      <div style={{ position: "absolute", left: 160, top: 150, width: 220, height: 8, background: C.amarillo, transformOrigin: "left", scale: `${barra} 1` }} />
+    <AbsoluteFill style={{ fontFamily: FONT, color: C.ink }}>
+      <Fondo />
+      <div style={{ position: "absolute", left: 160, top: 150, width: 220, height: 8, background: C.lima, transformOrigin: "left", scale: `${barra} 1` }} />
       <div style={{ position: "absolute", left: 160, top: 190 }}>
-        <Aparece t={0.1} style={{ fontSize: 30, letterSpacing: ".18em", textTransform: "uppercase", color: C.amarillo, fontWeight: 700 }}>
+        <Aparece t={0.1} style={{ fontSize: 30, letterSpacing: ".18em", textTransform: "uppercase", color: C.lima, fontWeight: 700 }}>
           Caso de uso {n} de 2
         </Aparece>
         <Aparece t={0.3} style={{ display: "flex", alignItems: "center", gap: 30, marginTop: 20 }}>
-          <div style={{ background: "#fff", borderRadius: 24, padding: 16, display: "flex" }}>
+          <div style={{ background: C.panel, border: `2px solid ${C.line}`, borderRadius: 24, padding: 16, display: "flex" }}>
             <Logo k={logo} s={88} />
           </div>
-          <span style={{ fontFamily: DISP, fontSize: 112, fontWeight: 800, letterSpacing: "-.02em", lineHeight: 1 }}>{titulo}</span>
+          <span style={{ fontFamily: DISP, fontSize: 104, fontWeight: 800, letterSpacing: "-.03em", lineHeight: 1 }}>{titulo}</span>
         </Aparece>
       </div>
       <div style={{ position: "absolute", left: 160, right: 160, top: 470, display: "grid", gridTemplateColumns: "1fr 1fr 1.3fr", gap: 28 }}>
@@ -416,14 +421,14 @@ export const CasoUso: React.FC<{
           ["Origen", origen],
           ["Ejemplo real", ejemplo],
         ].map(([a, b], i) => (
-          <Aparece key={a} t={0.9 + i * 0.25} style={{ background: "rgba(255,255,255,.07)", border: "1px solid rgba(255,255,255,.15)", borderRadius: 16, padding: "22px 26px" }}>
-            <div style={{ fontSize: 20, letterSpacing: ".12em", textTransform: "uppercase", color: "#9aa3b2", fontWeight: 700 }}>{a}</div>
+          <Aparece key={a} t={0.9 + i * 0.25} style={{ background: C.panel, border: `1px solid ${C.line}`, borderRadius: 16, padding: "22px 26px" }}>
+            <div style={{ fontSize: 20, letterSpacing: ".12em", textTransform: "uppercase", color: C.soft, fontWeight: 700 }}>{a}</div>
             <div style={{ fontSize: 32, fontWeight: 600, marginTop: 10, lineHeight: 1.3 }}>{b}</div>
           </Aparece>
         ))}
       </div>
       <Aparece t={1.8} style={{ position: "absolute", left: 160, right: 160, top: 690 }}>
-        <div style={{ fontSize: 20, letterSpacing: ".12em", textTransform: "uppercase", color: "#9aa3b2", fontWeight: 700, marginBottom: 14 }}>Etapas que recorre</div>
+        <div style={{ fontSize: 20, letterSpacing: ".12em", textTransform: "uppercase", color: C.soft, fontWeight: 700, marginBottom: 14 }}>Etapas que recorre</div>
         <div style={{ display: "flex", gap: 10 }}>
           {ETAPAS.map((e, i) => (
             <div
@@ -435,9 +440,9 @@ export const CasoUso: React.FC<{
                 borderRadius: 12,
                 fontSize: 24,
                 fontWeight: 700,
-                background: etapas[i] ? C.amarillo : "transparent",
-                color: etapas[i] ? C.ink : "#5d6470",
-                border: etapas[i] ? "none" : "2px dashed #3a4250",
+                background: etapas[i] ? C.lima : "transparent",
+                color: etapas[i] ? C.bg : C.soft,
+                border: etapas[i] ? "none" : `2px dashed ${C.line}`,
                 opacity: interpolate(f, [(2 + i * 0.12) * FPS, (2.3 + i * 0.12) * FPS], [0, 1], cl),
               }}
             >
@@ -445,9 +450,88 @@ export const CasoUso: React.FC<{
             </div>
           ))}
         </div>
-        <div style={{ fontSize: 24, color: "#cfd3da", marginTop: 16 }}>{nota}</div>
+        <div style={{ fontSize: 24, color: C.soft, marginTop: 16 }}>{nota}</div>
       </Aparece>
       <Subtitulos lineas={subs} />
+    </AbsoluteFill>
+  );
+};
+
+/* ---------------- Diapositiva de progreso al final de cada paso ---------------- */
+export type PasoProgreso = {
+  etapas: number[]; // índices de ETAPAS ya recorridas, en orden
+  nuevas: number; // cuántas de las últimas se acaban de completar
+  caso: string;
+  paso: string;
+  claves: string[]; // lo más interesante del paso
+  cambio?: Partial<Record<number, { quien: string; logos: Icono[] }>>;
+};
+
+export const Progreso: React.FC<PasoProgreso> = ({ etapas, nuevas, caso, paso, claves, cambio }) => {
+  const f = useCurrentFrame();
+  const W = 186;
+  return (
+    <AbsoluteFill style={{ fontFamily: FONT, color: C.ink }}>
+      <Fondo />
+      <Aparece t={0} d={0.3} style={{ position: "absolute", left: 96, top: 70, display: "flex", alignItems: "baseline", gap: 22 }}>
+        <span style={{ fontSize: 22, letterSpacing: ".14em", textTransform: "uppercase", color: C.soft, fontWeight: 700 }}>{caso}</span>
+        <span style={{ fontFamily: MONO, fontSize: 20, color: C.lima }}>{paso}</span>
+      </Aparece>
+      <div style={{ position: "absolute", left: 96, top: 140, display: "flex", alignItems: "center", gap: 10 }}>
+        {etapas.map((ix, k) => {
+          const e = CICLO[ix];
+          const c = cambio?.[ix];
+          const nueva = k >= etapas.length - nuevas;
+          const t = nueva ? 0.35 + (k - (etapas.length - nuevas)) * 0.25 : 0;
+          const brillo = nueva ? interpolate(f, [(t + 0.2) * FPS, (t + 0.6) * FPS], [0, 1], cl) : 0;
+          return (
+            <React.Fragment key={ix}>
+              {k > 0 ? (
+                <Aparece t={t} d={0.3} style={{ fontFamily: DISP, fontSize: 40, fontWeight: 800, color: nueva ? C.lima : C.line }}>
+                  ›
+                </Aparece>
+              ) : null}
+              <Aparece t={t} d={nueva ? 0.45 : 0.2} style={{ width: W, position: "relative" }}>
+                <div
+                  style={{
+                    height: 220,
+                    borderRadius: 16,
+                    background: C.panel,
+                    border: `2px solid ${nueva ? C.lima : C.line}`,
+                    boxShadow: nueva ? `0 0 ${36 * brillo}px ${C.lima}55` : "none",
+                    display: "flex",
+                    flexDirection: "column",
+                    padding: "18px 16px",
+                    opacity: nueva ? 1 : 0.72,
+                  }}
+                >
+                  <div style={{ fontFamily: MONO, fontSize: 19, color: nueva ? C.lima : C.soft }}>0{ix + 1}</div>
+                  <div style={{ fontFamily: DISP, fontSize: 29, fontWeight: 800, marginTop: 4, letterSpacing: "-.01em" }}>{e.n}</div>
+                  <div style={{ display: "flex", gap: 9, marginTop: "auto" }}>
+                    {(c?.logos ?? e.logos).map((l) => (
+                      <Logo key={l} k={l} s={36} />
+                    ))}
+                  </div>
+                </div>
+                <div style={{ marginTop: 14, display: "inline-flex", padding: "4px 12px", borderRadius: 999, fontSize: 17, fontWeight: 600, background: chipColor[e.tipo][0], color: chipColor[e.tipo][1] }}>
+                  {c?.quien ?? e.quien}
+                </div>
+              </Aparece>
+            </React.Fragment>
+          );
+        })}
+      </div>
+      <Aparece t={0.9} style={{ position: "absolute", left: 96, top: 520, fontSize: 22, fontWeight: 700, letterSpacing: ".12em", textTransform: "uppercase", color: C.lima }}>
+        Lo más interesante
+      </Aparece>
+      <div style={{ position: "absolute", left: 96, right: 96, top: 575, display: "flex", flexDirection: "column", gap: 18 }}>
+        {claves.map((txt, i) => (
+          <Aparece key={i} t={1.1 + i * 0.35} style={{ display: "flex", gap: 22, alignItems: "center", background: C.panel, border: `1px solid ${C.line}`, borderRadius: 14, padding: "20px 28px" }}>
+            <span style={{ fontFamily: DISP, fontSize: 30, fontWeight: 800, color: C.lima, width: 30 }}>{i + 1}</span>
+            <span style={{ fontSize: 34, fontWeight: 500, lineHeight: 1.3 }}>{txt}</span>
+          </Aparece>
+        ))}
+      </div>
     </AbsoluteFill>
   );
 };

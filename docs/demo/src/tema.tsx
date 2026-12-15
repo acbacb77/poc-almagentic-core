@@ -12,23 +12,41 @@ import {
 } from "simple-icons";
 
 export const FPS = 30;
+
+/* Tema v2 «medianoche»: fondo azul noche, acento lima y tres colores de actor. */
 export const C = {
-  paper: "#f2efe8",
-  ink: "#141a24",
-  soft: "#5d6470",
-  line: "#ddd8cc",
-  persona: "#d99a00",
-  personaBg: "#fdf0cc",
-  agente: "#6a4bd6",
-  agenteBg: "#ece6ff",
-  maq: "#11806b",
-  maqBg: "#d9f1ea",
-  rojo: "#c8372d",
-  amarillo: "#f5c84b",
+  bg: "#0b1124",
+  bg2: "#111a33",
+  panel: "#16213f",
+  line: "#2a3760",
+  ink: "#eef2ff",
+  soft: "#8f9bbd",
+  lima: "#c6f04d",
+  persona: "#ffb547",
+  personaBg: "rgba(255,181,71,.14)",
+  agente: "#a08bff",
+  agenteBg: "rgba(160,139,255,.16)",
+  maq: "#38d9b0",
+  maqBg: "rgba(56,217,176,.13)",
+  rojo: "#ff6464",
 };
-export const FONT = "Inter, sans-serif";
-export const DISP = '"Inter Display", Inter, sans-serif';
+export const FONT = '"DM Sans", sans-serif';
+export const DISP = "Montserrat, sans-serif";
 export const MONO = '"DejaVu Sans Mono", monospace';
+
+/** Fondo común: azul noche con una retícula tenue y un halo. */
+export const Fondo: React.FC = () => (
+  <div style={{ position: "absolute", inset: 0, background: `radial-gradient(1200px 700px at 78% 18%, #1b2a5c 0%, ${C.bg} 62%)` }}>
+    <div
+      style={{
+        position: "absolute",
+        inset: 0,
+        backgroundImage: `linear-gradient(${C.line}33 1px, transparent 1px), linear-gradient(90deg, ${C.line}33 1px, transparent 1px)`,
+        backgroundSize: "64px 64px",
+      }}
+    />
+  </div>
+);
 
 const ICONOS = {
   github: siGithub,
@@ -43,6 +61,13 @@ const ICONOS = {
 } as const;
 export type Icono = keyof typeof ICONOS | "sello";
 
+/** Los logos muy oscuros (GitHub, Actions…) se pintan claros para que se vean sobre el fondo. */
+const color = (hex: string) => {
+  const n = parseInt(hex, 16);
+  const l = 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255);
+  return l < 90 ? C.ink : `#${hex}`;
+};
+
 export const Logo: React.FC<{ k: Icono; s: number }> = ({ k, s }) => {
   if (k === "sello") {
     return (
@@ -55,7 +80,7 @@ export const Logo: React.FC<{ k: Icono; s: number }> = ({ k, s }) => {
   const i = ICONOS[k];
   return (
     <svg width={s} height={s} viewBox="0 0 24 24" style={{ flex: "none" }}>
-      <path d={i.path} fill={`#${i.hex}`} />
+      <path d={i.path} fill={color(i.hex)} />
     </svg>
   );
 };

@@ -12,7 +12,7 @@ from pathlib import Path
 from piper import PiperVoice, SynthesisConfig
 
 TEXTOS = {
-    "intro": "Esto es ALM agéntico: un ciclo de vida del software en el que los agentes de IA escriben y prueban, y las personas deciden.",
+    "intro": "Esto es Ayéntic A ele eme: un ciclo de vida del software en el que los agentes de IA escriben y prueban, y las personas deciden.",
     "ciclo": "Cada cambio pasa por ocho etapas en tres repositorios de Guit jab. Clod Cod redacta la especificación y el código, Guit jab Ácshons lo comprueba todo, y Argo cedé lo despliega en Kubernetes. Una persona aprueba en cuatro puntos.",
     "caso1": "Primer caso de uso: una funcionalidad nueva, que pide una persona.",
     "peticion": "Vamos a verlo en real. Ahora mismo, el suáguer tiene dos rutas. Pido una ruta nueva para la API: un resumen del catálogo.",
