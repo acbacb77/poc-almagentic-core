@@ -13,7 +13,7 @@ cut "$R" pr55 264 282 3.3;        cut "$R" revisor55 286 298 2.6;  cut "$R" merg
 cut "$R" pr56 484 500 3.3;        cut "$R" tests56 508 520 2.6;    cut "$R" merge56 524 548 3.6
 cut "$R" supply 602 656 7;        cut "$R" gitops_lista 664 676 2.6; cut "$R" pr34 721 736 2.6
 cut "$R" merge34 736 756 4.4;     cut "$R" argo_refresh 764 784 3.6; cut "$R" argo_sync 790 834 12
-cut "$R" argo_ok 848 854 1.8;     cut "$R" swagger_despues 868 887 2.6; cut "$R" flujo 888 894 1.25
+cut "$R" argo_ok 848 854 1.8;     cut "$R" swagger_despues 868 887 2.6; cut "$R" flujo 888 894.3 0.9
 # Caso 2 (app#51)
 cut "$P" p_pr51 0 10 1.8;         cut "$P" p_merge51 35 45 2.2;    cut "$P" p_pr32 240 255 2.6
 cut "$P" p_argo 490 499 2.2

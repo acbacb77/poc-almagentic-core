@@ -1262,7 +1262,7 @@ export const Progreso: React.FC<PasoProgreso> = ({
           left: 96,
           top: 140,
           display: "flex",
-          alignItems: "center",
+          alignItems: "flex-start",
           gap: 10,
         }}
       >
@@ -1285,6 +1285,7 @@ export const Progreso: React.FC<PasoProgreso> = ({
                     fontSize: 40,
                     fontWeight: 800,
                     color: nueva ? C.lima : C.line,
+                    marginTop: 82,
                   }}
                 >
                   ›
@@ -1322,10 +1323,11 @@ export const Progreso: React.FC<PasoProgreso> = ({
                   <div
                     style={{
                       fontFamily: DISP,
-                      fontSize: 29,
+                      fontSize: 24,
                       fontWeight: 800,
                       marginTop: 4,
-                      letterSpacing: "-.01em",
+                      letterSpacing: "-.02em",
+                      whiteSpace: "nowrap",
                     }}
                   >
                     {e.n}

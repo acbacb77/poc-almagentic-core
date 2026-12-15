@@ -183,7 +183,7 @@ const bloques: Bloque[] = [
     seg: seg("flujo"),
     voces: [["cierre1", 0.3]],
     render: () => (
-      <BloqueDemo etapa={8} titulo="Flujo ALM" hora="en vivo" tomas={tomas.flujo} subs={[[0.3, fin("flujo"), "Todo queda trazado en GitHub y visible en Flujo ALM."]]} />
+      <BloqueDemo etapa={8} titulo="Flujo ALM" hora="en vivo" tomas={tomas.flujo} subs={subs(["Todo queda trazado en GitHub", "y visible desde la herramienta que he creado para supervisar el flujo del ALM."], 0.3, DUR.cierre1, fin("flujo"))} />
     ),
   },
   { id: "arquitectura", seg: 11.8, voces: [["cierre2", 7.4]], render: () => <Arquitectura subs={[]} /> },

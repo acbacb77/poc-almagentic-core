@@ -24,7 +24,7 @@ TEXTOS = {
     "deploy2": "La ruta ya está en estéiyin, documentada en el suáguer. De la issue al despliegue, unos dieciocho minutos.",
     "caso2": "Segundo caso de uso: un parche de seguridad, que detecta Dependabot.",
     "parche": "El mantenimiento sigue el mismo camino: Dependabot detecta una vulnerabilidad, propone el parche, pasa los mismos controles, y solo tengo que aprobarlo.",
-    "cierre1": "Todo queda trazado en Guit jab, y visible en Flujo A ele eme.",
+    "cierre1": "Todo queda trazado en Guit jab, y visible desde la herramienta que he creado para supervisar el flujo del A ele eme.",
     "cierre2": "El agente escribe, la máquina comprueba, y la persona decide.",
 }
 
