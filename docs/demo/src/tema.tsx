@@ -1,4 +1,5 @@
 import React from "react";
+import { continueRender, delayRender, staticFile } from "remotion";
 import {
   siArgo,
   siClaude,
@@ -30,9 +31,23 @@ export const C = {
   maqBg: "rgba(56,217,176,.13)",
   rojo: "#ff6464",
 };
-export const FONT = '"DM Sans", sans-serif';
-export const DISP = "Montserrat, sans-serif";
-export const MONO = '"DejaVu Sans Mono", monospace';
+/* Fuentes incrustadas desde public/fonts (OFL y licencia de DejaVu) con nombres propios: así el navegador no
+   las busca en el sistema y ningún fotograma se pinta antes de tenerlas (en la v2 el texto parpadeaba). */
+export const FONT = "AlmSans, sans-serif";
+export const DISP = "AlmDisp, sans-serif";
+export const MONO = "AlmMono, monospace";
+const espera = delayRender("fuentes");
+Promise.all(
+  [
+    new FontFace("AlmSans", `url(${staticFile("fonts/DMSans.ttf")})`, { weight: "100 1000" }),
+    new FontFace("AlmDisp", `url(${staticFile("fonts/Montserrat.ttf")})`, { weight: "100 900" }),
+    new FontFace("AlmMono", `url(${staticFile("fonts/DejaVuSansMono.ttf")})`),
+  ].map((f) => f.load().then((ff) => document.fonts.add(ff))),
+)
+  .then(() => continueRender(espera))
+  .catch((e) => {
+    throw e;
+  });
 
 /** Fondo común: azul noche con una retícula tenue y un halo. */
 export const Fondo: React.FC = () => (
